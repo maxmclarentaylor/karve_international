@@ -1,9 +1,5 @@
-import Hello from "@/components/hello";
+import TriageBoard from "@/components/triage-board";
 
 export default function Home() {
-  return (
-    <main>
-      <Hello />
-    </main>
-  );
+  return <TriageBoard />;
 }
