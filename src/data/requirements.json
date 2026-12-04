@@ -1,0 +1,38 @@
+[
+  {
+    "id": "REQ-0412",
+    "version": 7,
+    "title": "Persistent maritime surveillance for uncrewed surface vessels in contested littoral environments including low-bandwidth data relay",
+    "department": "Maritime Capability",
+    "priority": 5,
+    "status": "nations_review",
+    "receivedAt": "2026-12-02T23:40:00Z"
+  },
+  {
+    "id": "REQ-0413",
+    "version": 2,
+    "title": "DSTL-UUV-AUTONOMY-SENSORFUSION-PHASE2-EXTENSION-REQUEST",
+    "department": null,
+    "priority": null,
+    "status": "new",
+    "receivedAt": "2026-12-03T08:05:00Z"
+  },
+  {
+    "id": "REQ-0398",
+    "version": 11,
+    "title": "Counter-drone detection",
+    "department": "Land Systems",
+    "priority": 3,
+    "status": "assessed",
+    "receivedAt": "2026-03-29T00:30:00Z"
+  },
+  {
+    "id": "REQ-0377",
+    "version": 4,
+    "title": "Secure collaboration tooling for coalition partners",
+    "department": "Joint Enablers",
+    "priority": 1,
+    "status": "withdrawn",
+    "receivedAt": "2026-10-14T15:12:00Z"
+  }
+]
