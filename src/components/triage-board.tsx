@@ -21,48 +21,46 @@ export default function TriageBoard() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loadRequirements = useCallback(async (signal?: AbortSignal) => {
-    const response = await fetch("/api/requirements", { signal });
+    try {
+      const response = await fetch("/api/requirements", { signal });
 
-    if (!response.ok) {
-      throw new Error("Requirements could not be loaded.");
+      if (!response.ok) {
+        throw new Error("Requirements could not be loaded.");
+      }
+
+      const body: unknown = await response.json();
+      setRequirements(parseRequirements(body));
+      setErrorMessage(null);
+    } catch (error) {
+      if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+        return;
+      }
+
+      setErrorMessage("Requirements could not be loaded.");
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
-
-    const body: unknown = await response.json();
-    return parseRequirements(body);
   }, []);
 
-  const applyRequirements = useCallback((nextRequirements: Requirement[]) => {
-    setRequirements(nextRequirements);
-    setErrorMessage(null);
-    setIsLoading(false);
-  }, []);
-
-  const showLoadError = useCallback((error: unknown) => {
-    if (error instanceof Error && error.name === "AbortError") {
-      return;
-    }
-
-    setErrorMessage("Requirements could not be loaded.");
-    setIsLoading(false);
-  }, []);
-
-  const retryLoad = useCallback(() => {
+  const retryLoad = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage(null);
-    void loadRequirements().then(applyRequirements).catch(showLoadError);
-  }, [applyRequirements, loadRequirements, showLoadError]);
+    await loadRequirements();
+  }, [loadRequirements]);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    void loadRequirements(controller.signal)
-      .then(applyRequirements)
-      .catch(showLoadError);
+    // State is updated after the awaited response, once this effect has returned.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadRequirements(controller.signal);
 
     return () => {
       controller.abort();
     };
-  }, [applyRequirements, loadRequirements, showLoadError]);
+  }, [loadRequirements]);
 
   const updateRequirement = useCallback((id: string, patch: RequirementPatch) => {
     setRequirements((current) =>

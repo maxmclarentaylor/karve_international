@@ -26,6 +26,20 @@ function editableString(value: string): string | null {
   return value === "" ? null : value;
 }
 
+function PriorityValue({ priority }: { priority: number }) {
+  return (
+    <Chip
+      label={priority}
+      size="small"
+      sx={{
+        ...priorityColors(priority),
+        fontWeight: 700,
+        minWidth: 32,
+      }}
+    />
+  );
+}
+
 export default function RequirementCard({
   requirement,
   onChange,
@@ -77,45 +91,41 @@ export default function RequirementCard({
           spacing={1}
           sx={{ justifyContent: "space-between", alignItems: "center" }}
         >
-          {requirement.priority === null ? (
-            <TextField
-              select
-              label="Priority"
-              value=""
-              size="small"
-              sx={{ minWidth: 120 }}
-              slotProps={{ inputLabel: { shrink: true } }}
-              onChange={(event) => {
-                onChange(requirement.id, {
-                  priority: Number(event.target.value),
-                });
-              }}
-            >
+          <TextField
+            select
+            label="Priority"
+            value={requirement.priority === null ? "" : String(requirement.priority)}
+            size="small"
+            sx={{ minWidth: 120 }}
+            slotProps={{
+              inputLabel: { shrink: true },
+              select: {
+                renderValue: (selected) => {
+                  if (typeof selected !== "string" || selected === "") {
+                    return "Select";
+                  }
+
+                  return <PriorityValue priority={Number(selected)} />;
+                },
+              },
+            }}
+            onChange={(event) => {
+              onChange(requirement.id, {
+                priority: Number(event.target.value),
+              });
+            }}
+          >
+            {requirement.priority === null ? (
               <MenuItem value="" disabled>
                 Select
               </MenuItem>
-              {PRIORITY_OPTIONS.map((priority) => (
-                <MenuItem key={priority} value={String(priority)}>
-                  {priority}
-                </MenuItem>
-              ))}
-            </TextField>
-          ) : (
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <Typography variant="body2" color="text.secondary">
-                Priority
-              </Typography>
-              <Chip
-                label={requirement.priority}
-                size="small"
-                sx={{
-                  ...priorityColors(requirement.priority),
-                  fontWeight: 700,
-                  minWidth: 32,
-                }}
-              />
-            </Stack>
-          )}
+            ) : null}
+            {PRIORITY_OPTIONS.map((priority) => (
+              <MenuItem key={priority} value={String(priority)}>
+                <PriorityValue priority={priority} />
+              </MenuItem>
+            ))}
+          </TextField>
           <Stack sx={{ alignItems: "flex-end" }}>
             <Typography variant="caption" color="text.secondary">
               Received
